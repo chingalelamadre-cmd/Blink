@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="236" viewBox="0 0 216 236">
+<defs>
+<g id="wing" fill="#a4282c">
+<path d="M0 -105 Q6 -98 9 -93 C26 -98 28 -83 17 -81 Q31 -64 15 -48 C13 -58 7 -61 0 -68Z"/>
+<path d="M9 -59C43 -94 57 -79 47 -63C66 -71 79 -46 57 -36C71 -52 53 -61 40 -40 Q26 -24 11 -24C9 -35 42 -55 26 -58Q18 -59 9 -46Z"/>
+<path d="M0 -27C24 -12 45 -40 57 -29C67 -19 50 -7 41 -17 Q47 -21 43 -24 Q31 -15 16 -11C31 -10 49 9 66 -6C68 11 45 19 28 6Q33 22 50 22C44 42 19 35 15 12Q8 4 0 3Z"/>
+<path d="M0 11 Q9 16 15 35 Q25 53 41 41C39 62 22 58 14 54Q25 74 5 83L0 91Z"/>
+<path d="M0 100 6 107 0 115Z"/>
+<path d="M0 -58C14 -47 11 -40 0 -31Z"/>
+<path d="M68 -45Q89 -66 99 -37Q82 -46 68 -27Q78 -15 92 -24C78 1 51 -21 68 -45"/>
+</g>
+<g id="flower"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/></g>
+</defs>
+<use href="#flower" x="108" y="118"/><use href="#flower"/><use href="#flower" x="216"/><use href="#flower" y="236"/><use href="#flower" x="216" y="236"/></svg>
