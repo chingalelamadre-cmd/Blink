@@ -11,7 +11,7 @@ delete process.env.RESEND_API_KEY
 const origin='http://localhost:'+process.env.PORT
 await import('../server/index.js')
 mkdirSync('test-results',{recursive:true})
-const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true,args:['--disable-crash-reporter','--disable-breakpad','--no-first-run','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling']})
+const browser=await chromium.launch({...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{channel:process.env.BROWSER||'chrome'}),headless:true,args:['--disable-crash-reporter','--disable-breakpad','--no-first-run','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling']})
 const errors=[],pages=[]
 const password=randomUUID()
 const wait=(p,s)=>p.locator(s).first().waitFor({state:'visible',timeout:9000})

@@ -2,6 +2,7 @@ import http from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import {origin,port,prod} from './db.js'
+import {firebaseEnabled} from './firebase.js'
 import {account,session,token,check} from './auth.js'
 import {realTime} from './realtime.js'
 import {social,upload,download} from './social.js'
@@ -73,10 +74,10 @@ const server=http.createServer(async(req,res)=>{
     if(['forgot','resend'].includes(op))limit('mail'+String(b.email).toLowerCase(),4,900000)
     return json(await account(op,b,req,res,rt.kick))
   }
-  if(op==='state'&&!me)return json({me:null,local:!prod})
+  if(op==='state'&&!me)return json({me:null,local:!prod,firebase:firebaseEnabled})
   check(me,'Please sign in again.',401)
   limit('user'+me.id,650)
-  if(['report','friend','search','send','deleteAccount','post','group'].includes(op))limit(op+me.id,({report:5,friend:25,search:40,deleteAccount:4,post:15,group:8})[op]||90)
+  if(['report','friend','search','send','deleteAccount','post','group','ice'].includes(op))limit(op+me.id,({report:5,friend:25,search:40,deleteAccount:4,post:15,group:8,ice:12})[op]||90)
   return json(await social(op,b,me,rt))
  }catch(e){
   let status=e.status||(e.code==='ENOENT'?404:e instanceof SyntaxError||e instanceof TypeError?400:500)

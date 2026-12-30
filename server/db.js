@@ -6,7 +6,9 @@ import { randomBytes, randomUUID, createHash, createCipheriv, createDecipheriv }
 const env=process.env
 export const prod=env.NODE_ENV==='production', port=Number(env.PORT||4380)
 export const origin=prod ? env.PUBLIC_URL : 'http://localhost:'+port
-if(prod && (!/^https:\/\/[^/]+$/.test(origin||'') || !env.MAIL_FROM || !env.RESEND_API_KEY || !env.MEDIA_KEY || !env.TURN_SECRET || !env.TURN_URLS || !env.STUN_URL)) throw Error('Set HTTPS origin, email delivery, media key and TURN configuration before launch.')
+const mailReady=!!env.FIREBASE_API_KEY || (!!env.MAIL_FROM && !!env.RESEND_API_KEY)
+const relayReady=(!!env.CF_TURN_KEY_ID && !!env.CF_TURN_KEY_SECRET) || (!!env.TURN_SECRET && !!env.TURN_URLS && !!env.STUN_URL)
+if(prod && (!/^https:\/\/[^/]+$/.test(origin||'') || !mailReady || !env.MEDIA_KEY || !relayReady)) throw Error('Set HTTPS origin, email delivery, media key and TURN configuration before launch.')
 export const dir=resolve(env.DATA_DIR||'data')
 mkdirSync(dir,{recursive:true,mode:0o700})
 const keyfile=join(dir,'media.key')
@@ -54,6 +56,8 @@ CREATE TABLE IF NOT EXISTS viewers (s TEXT REFERENCES stories ON DELETE CASCADE,
 CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY,u TEXT REFERENCES users ON DELETE CASCADE,target TEXT REFERENCES users ON DELETE CASCADE,reason TEXT,subject TEXT,created INTEGER);
 CREATE TABLE IF NOT EXISTS active_days (r TEXT REFERENCES rooms ON DELETE CASCADE,u TEXT REFERENCES users ON DELETE CASCADE,d INTEGER,PRIMARY KEY(r,u,d));
 `)
+if(!all('PRAGMA table_info(users)').some(c=>c.name==='firebase_id'))run('ALTER TABLE users ADD COLUMN firebase_id TEXT')
+run('CREATE UNIQUE INDEX IF NOT EXISTS firebase_account ON users(firebase_id) WHERE firebase_id IS NOT NULL')
 if(!all('PRAGMA table_info(media)').some(c=>c.name==='attached'))run('ALTER TABLE media ADD COLUMN attached INTEGER NOT NULL DEFAULT 0')
 db.exec(`
 CREATE TRIGGER IF NOT EXISTS link_message AFTER INSERT ON messages WHEN NEW.media IS NOT NULL

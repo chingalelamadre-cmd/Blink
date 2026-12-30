@@ -1,6 +1,6 @@
 import {statfsSync} from 'node:fs'
 import {one,run,all,tx,id,day,encrypt,decrypt,prod,dir} from './db.js'
-import {check,str,ice,matches} from './auth.js'
+import {check,str,ice,deleteManagedAccount} from './auth.js'
 import {validate} from './validation.js'
 
 const person='id,name,username,avatar,photo,presence'
@@ -138,7 +138,7 @@ export async function social(op,b,me,rt){
   notify([u,...friends(u)]);break
  }
  case 'deleteAccount':{
-  check(await matches(b.password,me.password),'Incorrect password.')
+  await deleteManagedAccount(me,b.password)
   const allRooms=all('SELECT r FROM members WHERE u=?',u),others=allRooms.flatMap(x=>people(x.r))
   tx(()=>{
    for(const {r} of allRooms){

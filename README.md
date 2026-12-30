@@ -65,6 +65,14 @@ The included **Dockerfile** and **railway.json** target one persistent Node serv
 
 Generate the media key once with a secure secret generator. Back it up separately from the database. Losing or replacing it prevents decryption of existing media. Never commit secrets, development mail, sessions or personal files.
 
+### Optional managed providers
+
+For a new, empty production database, Firebase Authentication can replace Resend and local password hashes. Create a dedicated Firebase project on the Spark plan, enable Email/Password Authentication, register a web app, and add its Web API key as **FIREBASE_API_KEY** on Railway. Do not enable anonymous or passwordless authentication. Add your Blink hostname to Authentication → Settings → Authorized domains. Configure the email verification and password reset templates to use Blink's HTTPS origin as the custom action URL; the app handles Firebase's verification and password reset action codes. If using the default Firebase-hosted action page instead, sign in again after verification. Managed-auth sessions expire after one hour. An existing database with local-password accounts requires a separate migration; do not turn this on for such a database without migrating accounts. Keep the existing Resend configuration for legacy deployments.
+
+For a managed call relay, Cloudflare Realtime TURN can replace **STUN_URL**, **TURN_URLS**, and **TURN_SECRET**. Create a dedicated TURN key and use **CF_TURN_KEY_ID** and **CF_TURN_KEY_SECRET** in the server environment. Blink requests short-lived credentials for authenticated users, caches them for one hour, and does not send the provider key to a browser. Check current pricing and account limits before activating; don't enable paid overages without the owner's authorization. The original HMAC relay remains supported.
+
+With either choice, do not launch until an actual signup, verification link, password reset, and relay-only call are verified on the deployed site. Run `node tests/managed-providers.js` for mocked provider-contract regression tests. These tests do not call real providers or establish real email delivery or relay connectivity.
+
 For calls between networks, provision an authenticated TURN service with time-limited credential support, UDP and TCP/TLS endpoints and its required relay ports. Match the service secret to TURN_SECRET. The server generates credentials valid for two hours. Use a separate relay host if the web host does not support UDP. Test over different networks with relay mode enabled before inviting people. A static file host cannot run this server.
 
 ## Moderation

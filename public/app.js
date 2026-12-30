@@ -45,7 +45,7 @@ function auth(next=mode){
  ${reg?'<label>Display name<input required name="name" maxlength="36" autocomplete="nickname" placeholder="Your name"></label><label>Username<input required name="username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocomplete="username" placeholder="Pick a username"></label>':''}
  ${mail?'<label>Email<input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>':''}
  ${sign?'<label>Username or email<input required name="login" autocomplete="username" placeholder="Username or email"></label>':''}
- ${reg||sign||reset?`<label>Password<span class="pass"><input required type="password" name="password" minlength="12" maxlength="128" placeholder="${sign?'Password':'At least 12 characters'}" autocomplete="${sign?'current-password':'new-password'}">${btn('eye','Show or hide password','reveal','plain')}</span></label>`:''}
+ ${reg||sign||reset||(mode==='resend'&&state.firebase)?`<label>Password<span class="pass"><input required type="password" name="password" minlength="12" maxlength="128" placeholder="${sign?'Password':'At least 12 characters'}" autocomplete="${sign?'current-password':'new-password'}">${btn('eye','Show or hide password','reveal','plain')}</span></label>`:''}
  ${reg?'<label class="checkbox"><input type="checkbox" required name="age"> I’m at least 13 years old</label>':''}
  ${sign?act('forgot','Forgot password?','link'):''}
  <button class="primary">${sign?'Sign in':reg?'Create account':reset?'Change password':'Send link'}${icon('next',18)}</button>
@@ -132,7 +132,9 @@ function connect(){
  })
 }
 async function boot(){
- const params=new URLSearchParams(location.hash.slice(1))
+ const params=new URLSearchParams(location.hash.slice(1)), managed=new URLSearchParams(location.search)
+ if(managed.get('mode')==='verifyEmail'&&managed.get('oobCode'))params.set('verify',managed.get('oobCode'))
+ if(managed.get('mode')==='resetPassword'&&managed.get('oobCode'))params.set('reset',managed.get('oobCode'))
  if(params.has('verify')||params.has('reset')){
   window.history.replaceState(null,'','/')
   if(params.has('verify'))await guard(async()=>{await api('verify',{code:params.get('verify')});toast('Email verified')})()

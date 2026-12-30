@@ -13,4 +13,6 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: node tests/production.js
+      - run: node tests/managed-providers.js
       - run: npm run test:browser
